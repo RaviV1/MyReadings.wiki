@@ -27,3 +27,15 @@ for value in collection:
 >>> even_squares
 [0, 4, 16, 36, 64]
 ```
+# Dan Bader [PyTricks]: Python 3.5+ type annotations
+Received : Mon, Oct 21, 2019 at 9:00 AM
+
+``` Python 
+# Python 3.5+ supports 'type annotations' that can be
+# used with tools like Mypy to write statically typed Python:
+
+def my_add(a: int, b: int) -> int:
+    return a + b
+```
+Learn more here in my video tutorial: https://www.youtube.com/watch?v=2xWhaALHTvU
+
