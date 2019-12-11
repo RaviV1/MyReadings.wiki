@@ -2,84 +2,100 @@ This is a python program
 
 ``` python
 import os
-from os.path import join, getsize
+
 
 counter = 1
 
-def split_path_into_head_tail(path):
-    # Split the path in head and tail pair 
-    head_tail = os.path.split(path) 
-    # print head and tail of the specified path 
-    print("Path: '% s:'" % path, " -> Head: ", head_tail[0], " ->Tail: ", head_tail[1], "\n")  
-    return head_tail
+# function to write html header
+def write_html_header (fd, ):
+  str = """
+  <!DOCTYPE html>
+  <html>
+  <head>
+  <style>
+  h1 { color : #33F;   font-size: 36px;    margin-top:  5 px;    margin-bottom:  5 px; }
+  h2 { color : #333;   font-size: 30px;    margin-top:  0 px;    margin-bottom:  0 px; }
+  h3 { color : #330;   font-size: 24px;    margin-top:  5 px;    margin-bottom:  0 px; }
+  h4 { color : #333;   font-size: 18px;    margin-top:  0 px;    margin-bottom:  0 px; }
+  h5 { color : #333;   font-size: 14px;    margin-top:  0 px;    margin-bottom:  0 px; }
+  h6 { color : #333;   font-size: 12px;    margin-top:  0 px;    margin-bottom:  0 px; }
+  ul {  margin: 0 px; padding: 0 px;  }
+  table {  border: 3px solid blue;  border-collapse: collapse;  border-spacing: 0;  }
+  th    {  padding-left: 10px;  padding-right: 5px;  border: 2px solid black; } 
+  td    {  padding-left: 10px;  padding-right: 5px;  border: 1px solid gray;  }
+  tr:nth-child(even) {  background-color: #f2f2f2; }
+  </style>
+  </head>
+  <body>
+  """
+  fd.write(str)
+  return
 
-# pending-things
-# command line arguments --start_path
-
-# start_path = "C:\Personal\MyCourses\se-michiganux-coursera\introtoux-principles-and-processes"
+# start_path = "C:\\Personal\\MyCourses\\aws-computer-vision-gluoncv"
 start_path = "C:\Personal\MyCourses\se-michiganux-coursera"
 
-start_parts = split_path_into_head_tail(start_path)
+head_tail = os.path.split(start_path)
 
-# pending-things
-# filename creation from start_path
+out_path = start_path + "\\" + head_tail[1] + ".html"
+print("The HTML file generated: ", out_path)
 
-filename = start_parts[1] + ".html"
-print(filename)
-file1 = open(filename,"w") 
-file1.write("<!DOCTYPE html>\n")
-file1.write("<html>\n")
+file1 = open(out_path,"w") 
 
-# pending-things
-# we should be able to add a few header things
-# <title>start_path</title>
-
-# pending-things
-# we should be able to include a style-sheet 
-
-file1.write("<head>\n")
-file1.write("</head>\n")
-file1.write("<body>\n")
+write_html_header(file1)
 
 for root, dirs, files in os.walk(start_path):
-  # print(counter, "values", root, dirs, files)
   if (not files) and (not dirs):
     rel_root = os.path.relpath(root, start_path)
-    str = "<h2>" + rel_root + "</h2>\n"
+    head_tail = os.path.split(rel_root)
+    str = "<h1>" + head_tail[1] + "</h1>\n"
     file1.write(str)
-#    print(str)
+    # print(str)
   elif not files:
     rel_root = os.path.relpath(root, start_path)
-    str = "<h4>" + rel_root + "</h4>\n"
+    head_tail = os.path.split(rel_root)
+    if (rel_root == head_tail[1]):
+      str = "<hr>\n <h1 style=\"margin-top: 10px;margin-bottom: 10px;\">" + head_tail[1] + "</h1>\n"
+    else:
+      str = "<h3 style=\"margin-top: 0px;margin-bottom: 0px;\">" + head_tail[1] + "</h3>\n"
     file1.write(str)
-#   print(str)
+    # print(str)
   elif not dirs:
     rel_root = os.path.relpath(root, start_path)
-    str = "<h5>" + rel_root + "</h5>\n"
+    head_tail = os.path.split(rel_root)
+    str = "<tr><th><strong>" + head_tail[1] + "</strong></td></tr>\n"
     file1.write(str)
-    file1.write("<ul>\n")
-#    print(str)
+    str = "<table>\n"
+    file1.write(str)
+    previous_counter = ""
     for file in files:
+      if previous_counter == "":
+        str = "<tr>"
+      else:
+        str = ""
       rel_root = os.path.relpath(root, start_path)
-      # str = '<li><a href="file://' + rel_root + os.sep + file + '">' + file + '</a></li>\n'
-      str = '<li><a href="file://' + root + os.sep + file + '" target="_blank">' + file + '</a></li>\n'
-      file1.write(str)
-      # print(str)  
-    file1.write("</ul>\n")
-#    print("</ul>\n")
+      filename, file_extension = os.path.splitext(file)
+      # print("Name:" + filename + ", Extn: " + file_extension)
+      if not file_extension in (".srt", ".txt", ".jpg", ".jpeg"):
+        current_counter = file[0:2]
+        if not previous_counter == current_counter:
+          str = str + "</tr>"
+          previous_counter = current_counter
+        str = str + "<td> <a href=\".\\" + rel_root + os.sep + file + "\" target=\"_blank\"> " + file + "</a></td>"
+        str = str + "\n"
+        file1.write(str)
+        # print(str)  
+    str = "</table>\n"
+    file1.write(str)
   else:
-    file1.write("<ul>\n")
-    for file in files:
-      rel_root = os.path.relpath(root, start_path)
-      # str = '<li><a href="file://' + rel_root + os.sep + file + '">' + file + '</a></li>\n'
-      str = '<li><a href="file://' + root + os.sep + file + '" target="_blank">' + file + '</a></li>\n'
-      file1.write(str)
-      # print(str)  
-    file1.write("</ul>\n")
+    print(counter, "Error\n Root=>", root, "Error\n Dirs=>",dirs,"Error\n Files =>", files)
   counter = counter + 1
 
-file1.write("</body>\n")
-file1.write("</html>\n")
+str = """
+</body>
+</html>
+
+"""
+file1.write(str)
 
 file1.close() 
 
